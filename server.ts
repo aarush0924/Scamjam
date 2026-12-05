@@ -1331,8 +1331,8 @@ async function startServer() {
           return;
         }
         const safeCode = transformed.code.replace(
-          'transport.connect(createHMRHandler(handleMessage));',
-          '/* HMR disabled: skipped WebSocket transport.connect */'
+          /let wsTransport = createWebSocketModuleRunnerTransport\(\{[\s\S]*?\}\);/,
+          'let wsTransport = { async connect() {}, disconnect() {}, send() {} };'
         );
         res
           .status(200)
