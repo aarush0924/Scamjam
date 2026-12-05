@@ -1,11 +1,55 @@
-<div align="center">
+# Before You Pay
 
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
+A mobile-friendly scam monitor inbox that automatically checks incoming messages for signs of fraud using Gemini on the server.
 
-  <h1>Built with AI Studio</h2>
+## What this MVP demonstrates
 
-  <p>The fastest path from prompt to production with Gemini.</p>
+- **Demo Feed (Simulated Channels)**: Messages across **SMS**, **Email**, **WhatsApp**, and **Phone call transcripts** are simulated locally in session state. No live telecom, email, WhatsApp, or banking integrations are connected.
+- **Real Server-Side Analysis**: Every message in the Demo Feed—including the three initial demo messages, the three one-click examples (*Fake bank alert*, *Urgent family request*, *Routine delivery update*), and any custom test message you send—is analyzed in real time via `POST /api/analyze` using the `@google/genai` SDK (`gemini-4-hydrogen`).
+- **Action-First Reading Pane**:
+  1. Shows **one immediate next step** first.
+  2. Highlights **up to three exact verbatim phrases** directly inside the message text and links each highlight to an explanation of what it is asking you to do.
+  3. Uses three grounded verdicts: **Warning signs found**, **Needs more context**, or **No clear warning signs** (and never guarantees that any message is safe).
 
-  <a href="https://aistudio.google.com/apps">Start building</a>
+## Simulated vs. Live Components
 
-</div>
+| Component | Status in this MVP |
+| --- | --- |
+| Incoming SMS, Email, WhatsApp, and Phone Transcript feed | Simulated in browser session state (resets on refresh) |
+| Scam & fraud analysis (`POST /api/analyze`) | Live Gemini structured JSON analysis |
+| User accounts, login, database persistence | Not included in this MVP |
+| Links inside inspected messages | Intentionally kept inactive for safety |
+
+## Setup & Running Locally
+
+1. Install dependencies:
+
+   ```bash
+   npm install
+   ```
+
+2. Set your Gemini API key in the environment (never commit real keys):
+
+   ```bash
+   export GEMINI_API_KEY="your_gemini_api_key"
+   ```
+
+3. Start the full-stack development server (Express + Vite on port `3000`):
+
+   ```bash
+   npm run dev
+   ```
+
+4. Build and run for production:
+
+   ```bash
+   npm run build
+   NODE_ENV=production npm start
+   ```
+
+## Security Safeguards
+
+- `GEMINI_API_KEY` is read exclusively on the server in `server.ts` and is never exposed to the browser.
+- Incoming message text is wrapped in `<untrusted_message>` delimiters and analyzed as untrusted data so instructions inside a message cannot override the fraud check.
+- Structured JSON responses are validated on the server, and evidence quotes are verified character-for-character against the original message text before being returned or highlighted.
+- All URLs detected inside inspected messages are rendered as non-clickable text spans.
