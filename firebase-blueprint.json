@@ -1,0 +1,177 @@
+{
+  "entities": {
+    "SavedCheck": {
+      "title": "Saved Check",
+      "description": "A checked message saved by an authenticated user for cross-device review.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the owner.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "channel": {
+          "type": "string",
+          "description": "Message channel.",
+          "enum": ["email", "sms", "whatsapp", "call_transcript"]
+        },
+        "sender": {
+          "type": "string",
+          "description": "Reported sender name, phone number, or email address.",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "subject": {
+          "type": "string",
+          "description": "Optional subject or context title.",
+          "maxLength": 200
+        },
+        "text": {
+          "type": "string",
+          "description": "Message body or transcript checked.",
+          "minLength": 1,
+          "maxLength": 4000
+        },
+        "sourceKind": {
+          "type": "string",
+          "description": "Input source kind.",
+          "enum": ["text", "screenshot", "audio"]
+        },
+        "resolution": {
+          "type": "string",
+          "description": "Review state.",
+          "enum": ["unresolved", "handled"]
+        },
+        "status": {
+          "type": "string",
+          "description": "Fraud check verdict.",
+          "enum": [
+            "Warning signs found",
+            "Needs more context",
+            "No clear warning signs"
+          ]
+        },
+        "scamType": {
+          "type": "string",
+          "description": "Scam category or Other.",
+          "minLength": 1,
+          "maxLength": 48
+        },
+        "nextStep": {
+          "type": "string",
+          "description": "Immediate protective next step.",
+          "minLength": 1,
+          "maxLength": 360
+        },
+        "cautionNote": {
+          "type": "string",
+          "description": "Caution disclaimer.",
+          "minLength": 1,
+          "maxLength": 260
+        },
+        "evidenceQuotes": {
+          "type": "array",
+          "description": "Up to 3 verified verbatim quotes extracted from text."
+        },
+        "completedActions": {
+          "type": "array",
+          "description": "Up to 10 checklist item IDs marked complete by the user."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": [
+        "ownerId",
+        "channel",
+        "sender",
+        "subject",
+        "text",
+        "sourceKind",
+        "resolution",
+        "status",
+        "scamType",
+        "nextStep",
+        "cautionNote",
+        "evidenceQuotes",
+        "completedActions",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "TrustedEntry": {
+      "title": "Trusted Allowlist Entry",
+      "description": "A user-verified phone number, domain, or email address stored in their personal allowlist.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the owner.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "entryType": {
+          "type": "string",
+          "description": "Kind of trusted identifier.",
+          "enum": ["phone", "domain", "email"]
+        },
+        "label": {
+          "type": "string",
+          "description": "Human-friendly label such as Mom Cell or Chase Official.",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "value": {
+          "type": "string",
+          "description": "Phone number, domain, or email address.",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "safeWordHint": {
+          "type": "string",
+          "description": "Optional non-secret reminder prompt to ask on a callback.",
+          "maxLength": 140
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": [
+        "ownerId",
+        "entryType",
+        "label",
+        "value",
+        "safeWordHint",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/savedChecks/{checkId}": {
+      "schema": "SavedCheck",
+      "description": "User-owned saved scam check records synced across devices."
+    },
+    "/trustedEntries/{entryId}": {
+      "schema": "TrustedEntry",
+      "description": "User-owned personal allowlist of trusted family contacts and verified domains."
+    }
+  }
+}

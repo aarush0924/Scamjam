@@ -1,13 +1,22 @@
-import { AlertTriangle, HelpCircle, Loader2, RefreshCw, ShieldCheck } from 'lucide-react';
+import {
+  AlertTriangle,
+  CheckCircle2,
+  HelpCircle,
+  Loader2,
+  RefreshCw,
+  ShieldCheck,
+} from 'lucide-react';
 import { CHANNEL_META } from '../data/examples.ts';
-import type { Channel, MonitorMessage } from '../types.ts';
+import type { Channel, MonitorMessage, ResolutionState } from '../types.ts';
 import { ChannelIcon } from './ChannelIcon.tsx';
 
 interface DemoFeedListProps {
   messages: MonitorMessage[];
   selectedId: string | null;
   activeFilter: Channel | 'all';
+  resolutionFilter: ResolutionState | 'all';
   onFilterChange: (filter: Channel | 'all') => void;
+  onResolutionFilterChange: (filter: ResolutionState | 'all') => void;
   onSelectMessage: (id: string) => void;
   onRetryMessage: (id: string) => void;
 }
@@ -20,18 +29,28 @@ const FILTERS: Array<{ value: Channel | 'all'; label: string }> = [
   { value: 'call_transcript', label: 'Calls' },
 ];
 
+const RESOLUTION_FILTERS: Array<{ value: ResolutionState | 'all'; label: string }> = [
+  { value: 'all', label: 'All status' },
+  { value: 'unresolved', label: 'Needs review' },
+  { value: 'handled', label: 'Handled' },
+];
+
 export function DemoFeedList({
   messages,
   selectedId,
   activeFilter,
+  resolutionFilter,
   onFilterChange,
+  onResolutionFilterChange,
   onSelectMessage,
   onRetryMessage,
 }: DemoFeedListProps) {
-  const filteredMessages =
-    activeFilter === 'all'
-      ? messages
-      : messages.filter((m) => m.channel === activeFilter);
+  const filteredMessages = messages.filter((m) => {
+    const channelOk = activeFilter === 'all' || m.channel === activeFilter;
+    const resolutionOk =
+      resolutionFilter === 'all' || m.resolution === resolutionFilter;
+    return channelOk && resolutionOk;
+  });
 
   return (
     <section
@@ -77,15 +96,34 @@ export function DemoFeedList({
             );
           })}
         </div>
+        <div className="mt-2 flex items-center gap-3 text-xs">
+          {RESOLUTION_FILTERS.map((resFilter) => {
+            const isActive = resolutionFilter === resFilter.value;
+            return (
+              <button
+                key={resFilter.value}
+                type="button"
+                onClick={() => onResolutionFilterChange(resFilter.value)}
+                className={`min-h-[32px] py-1 transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8] rounded ${
+                  isActive
+                    ? 'font-semibold text-[#1D4ED8] dark:text-[#60A5FA] underline underline-offset-4'
+                    : 'text-[#525660] dark:text-[#A1A9B8] hover:text-[#17191E] dark:hover:text-[#F3F4F6]'
+                }`}
+              >
+                {resFilter.label}
+              </button>
+            );
+          })}
+        </div>
       </div>
 
       {filteredMessages.length === 0 ? (
         <div className="px-4 py-10 text-center">
           <p className="text-sm font-medium text-[#17191E] dark:text-[#F3F4F6]">
-            No messages in this channel yet
+            No matching messages
           </p>
           <p className="text-xs text-[#525660] dark:text-[#A1A9B8] mt-1">
-            Use the test box above or switch back to All channels.
+            Use the test box above or reset your channel and status filters.
           </p>
         </div>
       ) : (
@@ -132,6 +170,12 @@ export function DemoFeedList({
                   </p>
 
                   <div className="mt-1.5 flex items-center justify-between gap-2 text-xs">
+                    {msg.analysisState === 'idle' && (
+                      <span className="text-[#525660] dark:text-[#A1A9B8]">
+                        Tap to check
+                      </span>
+                    )}
+
                     {msg.analysisState === 'checking' && (
                       <span className="inline-flex items-center gap-1.5 text-[#525660] dark:text-[#A1A9B8]">
                         <Loader2
@@ -208,6 +252,13 @@ export function DemoFeedList({
                         <span className="text-[#525660] dark:text-[#A1A9B8] truncate">
                           {msg.analysis.scamType}
                         </span>
+                      </span>
+                    )}
+
+                    {msg.resolution === 'handled' && (
+                      <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#1D4ED8] dark:text-[#60A5FA] shrink-0">
+                        <CheckCircle2 className="w-3 h-3" aria-hidden="true" />
+                        <span>Handled</span>
                       </span>
                     )}
                   </div>

@@ -59,6 +59,9 @@ export function createInitialDemoMessages(): MonitorMessage[] {
       sender: '+1 (888) 555-0194',
       text: ONE_CLICK_EXAMPLES[0].text,
       receivedAt: '2m ago',
+      sourceKind: 'text',
+      resolution: 'unresolved',
+      completedActions: [],
       analysisState: 'checking',
     },
     {
@@ -68,7 +71,10 @@ export function createInitialDemoMessages(): MonitorMessage[] {
       subject: 'Recorded voicemail / live call transcript',
       text: 'This is Officer Daniels from the Regional Tax Resolution Unit. A final warrant notice has been filed against your Social Security number for $2,350 in unpaid fees. Do not hang up or speak to an attorney before settling. Stay on the line and purchase two $500 prepaid gift cards to clear the hold immediately.',
       receivedAt: '9m ago',
-      analysisState: 'checking',
+      sourceKind: 'text',
+      resolution: 'unresolved',
+      completedActions: [],
+      analysisState: 'idle',
     },
     {
       id: 'demo-delivery-email',
@@ -77,7 +83,10 @@ export function createInitialDemoMessages(): MonitorMessage[] {
       subject: ONE_CLICK_EXAMPLES[2].subject,
       text: ONE_CLICK_EXAMPLES[2].text,
       receivedAt: '24m ago',
-      analysisState: 'checking',
+      sourceKind: 'text',
+      resolution: 'unresolved',
+      completedActions: [],
+      analysisState: 'idle',
     },
   ];
 }

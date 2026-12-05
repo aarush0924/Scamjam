@@ -4,12 +4,14 @@ A mobile-friendly scam monitor inbox that automatically checks incoming messages
 
 ## What this MVP demonstrates
 
-- **Demo Feed (Simulated Channels)**: Messages across **SMS**, **Email**, **WhatsApp**, and **Phone call transcripts** are simulated locally in session state. No live telecom, email, WhatsApp, or banking integrations are connected.
-- **Real Server-Side Analysis**: Every message in the Demo Feed—including the three initial demo messages, the three one-click examples (*Fake bank alert*, *Urgent family request*, *Routine delivery update*), and any custom test message you send—is analyzed in real time via `POST /api/analyze` using the `@google/genai` SDK (`gemini-4-hydrogen`).
-- **Action-First Reading Pane**:
+- **Demo Feed (Simulated Channels)**: Messages across **SMS**, **Email**, **WhatsApp**, and **Phone call transcripts** are simulated locally in session state, with filters by channel and review status (*Needs review* / *Handled*). No live telecom, email, WhatsApp, or banking integrations are connected.
+- **Screenshot & Audio Input**: Upload or paste a screenshot/QR code image (`POST /api/extract-image`) or upload/dictate voicemail audio (`POST /api/transcribe` using `gemini-3.5-transcribe`) to inspect it directly in the Demo Feed.
+- **Real Server-Side Analysis & Safety Assistant**: Every message is analyzed in real time via `POST /api/analyze` (`gemini-4-hydrogen`), paired with a bottom-right Safety Assistant (`POST /api/chat`), a static **Sender & links** inspection drawer, tailored **Report & block** checklists, and a redaction-friendly **Second opinion** summary.
+- **Action-First Reading Pane & Dual Theme**:
   1. Shows **one immediate next step** first.
   2. Highlights **up to three exact verbatim phrases** directly inside the message text and links each highlight to an explanation of what it is asking you to do.
   3. Uses three grounded verdicts: **Warning signs found**, **Needs more context**, or **No clear warning signs** (and never guarantees that any message is safe).
+  4. Includes a persistent Light / Dark theme switch.
 
 ## Simulated vs. Live Components
 

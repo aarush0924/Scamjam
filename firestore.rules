@@ -1,0 +1,206 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidChannel(channel) {
+      return channel in ['email', 'sms', 'whatsapp', 'call_transcript'];
+    }
+
+    function isValidSourceKind(sourceKind) {
+      return sourceKind in ['text', 'screenshot', 'audio'];
+    }
+
+    function isValidResolution(resolution) {
+      return resolution in ['unresolved', 'handled'];
+    }
+
+    function isValidVerdictStatus(status) {
+      return status in [
+        'Warning signs found',
+        'Needs more context',
+        'No clear warning signs'
+      ];
+    }
+
+    function isValidEntryType(entryType) {
+      return entryType in ['phone', 'domain', 'email'];
+    }
+
+    function isValidSavedCheck(data) {
+      return data.keys().hasAll([
+          'ownerId',
+          'channel',
+          'sender',
+          'subject',
+          'text',
+          'sourceKind',
+          'resolution',
+          'status',
+          'scamType',
+          'nextStep',
+          'cautionNote',
+          'evidenceQuotes',
+          'completedActions',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId',
+          'channel',
+          'sender',
+          'subject',
+          'text',
+          'sourceKind',
+          'resolution',
+          'status',
+          'scamType',
+          'nextStep',
+          'cautionNote',
+          'evidenceQuotes',
+          'completedActions',
+          'createdAt',
+          'updatedAt'
+        ])
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && data.channel is string && isValidChannel(data.channel)
+        && data.sender is string && data.sender.size() >= 1 && data.sender.size() <= 120
+        && data.subject is string && data.subject.size() <= 200
+        && data.text is string && data.text.size() >= 1 && data.text.size() <= 4000
+        && data.sourceKind is string && isValidSourceKind(data.sourceKind)
+        && data.resolution is string && isValidResolution(data.resolution)
+        && data.status is string && isValidVerdictStatus(data.status)
+        && data.scamType is string && data.scamType.size() >= 1 && data.scamType.size() <= 48
+        && data.nextStep is string && data.nextStep.size() >= 1 && data.nextStep.size() <= 360
+        && data.cautionNote is string && data.cautionNote.size() >= 1 && data.cautionNote.size() <= 260
+        && data.evidenceQuotes is list
+        && data.evidenceQuotes.size() <= 3
+        && (data.evidenceQuotes.size() == 0 || (data.evidenceQuotes[0] is string && data.evidenceQuotes[0].size() <= 400))
+        && data.completedActions is list
+        && data.completedActions.size() <= 10
+        && (data.completedActions.size() == 0 || (data.completedActions[0] is string && data.completedActions[0].size() <= 64))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidTrustedEntry(data) {
+      return data.keys().hasAll([
+          'ownerId',
+          'entryType',
+          'label',
+          'value',
+          'safeWordHint',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId',
+          'entryType',
+          'label',
+          'value',
+          'safeWordHint',
+          'createdAt',
+          'updatedAt'
+        ])
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && data.entryType is string && isValidEntryType(data.entryType)
+        && data.label is string && data.label.size() >= 1 && data.label.size() <= 80
+        && data.value is string && data.value.size() >= 1 && data.value.size() <= 120
+        && data.safeWordHint is string && data.safeWordHint.size() <= 140
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    match /savedChecks/{checkId} {
+      allow get: if isVerifiedUser()
+        && isValidId(checkId)
+        && existing().ownerId == request.auth.uid;
+
+      allow list: if isVerifiedUser()
+        && existing().ownerId == request.auth.uid;
+
+      allow create: if isVerifiedUser()
+        && isValidId(checkId)
+        && isValidSavedCheck(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedUser()
+        && isValidId(checkId)
+        && isValidSavedCheck(incoming())
+        && existing().ownerId == request.auth.uid
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'resolution',
+          'completedActions',
+          'updatedAt'
+        ]);
+
+      allow delete: if isVerifiedUser()
+        && isValidId(checkId)
+        && existing().ownerId == request.auth.uid;
+    }
+
+    match /trustedEntries/{entryId} {
+      allow get: if isVerifiedUser()
+        && isValidId(entryId)
+        && existing().ownerId == request.auth.uid;
+
+      allow list: if isVerifiedUser()
+        && existing().ownerId == request.auth.uid;
+
+      allow create: if isVerifiedUser()
+        && isValidId(entryId)
+        && isValidTrustedEntry(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedUser()
+        && isValidId(entryId)
+        && isValidTrustedEntry(incoming())
+        && existing().ownerId == request.auth.uid
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'entryType',
+          'label',
+          'value',
+          'safeWordHint',
+          'updatedAt'
+        ]);
+
+      allow delete: if isVerifiedUser()
+        && isValidId(entryId)
+        && existing().ownerId == request.auth.uid;
+    }
+  }
+}

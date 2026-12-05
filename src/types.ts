@@ -5,6 +5,8 @@ export type VerdictStatus =
   | 'Needs more context'
   | 'No clear warning signs';
 
+export type ResolutionState = 'unresolved' | 'handled';
+
 export interface EvidenceItem {
   id: string;
   quote: string;
@@ -29,9 +31,14 @@ export interface MonitorMessage {
   subject?: string;
   text: string;
   receivedAt: string;
-  analysisState: 'checking' | 'done' | 'error';
+  sourceKind?: 'text' | 'screenshot' | 'audio';
+  screenshotPreviewUrl?: string;
+  resolution: ResolutionState;
+  completedActions: string[];
+  analysisState: 'idle' | 'checking' | 'done' | 'error';
   analysis?: ScamAnalysis;
   errorMessage?: string;
+  savedCheckId?: string;
 }
 
 export interface AnalyzeRequestPayload {
@@ -39,6 +46,16 @@ export interface AnalyzeRequestPayload {
   sender?: string;
   subject?: string;
   text: string;
+}
+
+export interface ExtractImageRequestPayload {
+  imageBase64: string;
+  mimeType: string;
+}
+
+export interface TranscribeAudioRequestPayload {
+  audioBase64: string;
+  mimeType: string;
 }
 
 export interface OneClickExample {
@@ -70,4 +87,27 @@ export interface ChatRequestPayload {
     scamType?: string;
     nextStep?: string;
   };
+}
+
+export interface DomainVerificationResult {
+  domain: string;
+  rootDomain: string;
+  isSimulatedDemo: boolean;
+  registered: boolean;
+  registeredAt?: string;
+  ageDays?: number;
+  registrar?: string;
+  dnsResolves?: boolean;
+  severity: 'warning' | 'neutral';
+  summary: string;
+}
+
+export type TrustedEntryType = 'phone' | 'domain' | 'email';
+
+export interface TrustedEntry {
+  id: string;
+  entryType: TrustedEntryType;
+  label: string;
+  value: string;
+  safeWordHint: string;
 }

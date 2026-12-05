@@ -110,6 +110,10 @@ export function tokenizeInactiveLinks(text: string): LinkToken[] {
     const matchStart = match.index;
     const rawMatch = match[0];
 
+    if (matchStart > 0 && text[matchStart - 1] === '@') {
+      continue;
+    }
+
     // Strip trailing sentence punctuation that shouldn't be treated as part of the URL
     const trimmedMatch = rawMatch.replace(/[.,!?;:)"']+$/, '');
     const matchEnd = matchStart + trimmedMatch.length;

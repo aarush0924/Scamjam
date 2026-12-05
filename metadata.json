@@ -1,6 +1,6 @@
 {
   "name": "Before You Pay",
   "description": "A mobile-friendly scam monitor that checks incoming messages across email, SMS, WhatsApp, and phone transcripts for fraud.",
-  "requestFramePermissions": [],
+  "requestFramePermissions": ["microphone"],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }
